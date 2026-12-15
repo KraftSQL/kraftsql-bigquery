@@ -18,6 +18,9 @@ java {
         useJUnitPlatform()
         jvmArgs("-XX:+EnableDynamicAgentLoading")
     }
+    tasks.integrationTest {
+        environment("KRAFTSQL_BIGQUERY_RETRIES_MAX_ATTEMPTS", 2)
+    }
 }
 
 dependencies {
