@@ -24,6 +24,15 @@ allprojects {
     dependencyLocking {
         lockAllConfigurations()
     }
+    tasks.register("lockDependencies") {
+        group = "other"
+        description = "Call with '--write-locks' to lock the dependencies of all configurations of the root and all its subprojects."
+        doFirst {
+            require(gradle.startParameter.isWriteDependencyLocks) { "task 'lockDependencies' requires '--write-locks' to do its job." }
+        }
+        dependsOn(tasks.dependencies)
+        dependsOn(subprojects.map { "${it.path}:dependencies" })
+    }
 
     configurations.all {
         resolutionStrategy {
