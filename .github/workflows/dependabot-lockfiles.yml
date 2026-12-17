@@ -1,0 +1,47 @@
+name: Update Gradle Lockfiles for Dependabot
+
+# Dependabot only updates gradle/libs.versions.toml, but can't update the Gradle dependency lockfiles.
+# This workflow regenerates them on Dependabot's PRs and pushes them to the PR branch.
+
+on:
+  pull_request:
+    paths:
+      - 'gradle/libs.versions.toml'
+
+jobs:
+  update_lockfiles:
+    if: github.actor == 'dependabot[bot]' && startsWith(github.head_ref, 'dependabot/gradle/')
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: ${{ github.head_ref }}
+          # A push with the default GITHUB_TOKEN would not trigger the CI pipeline for the updated lockfiles.
+          # Workflows triggered by Dependabot can only access Dependabot secrets, so it must be configured as such.
+          token: ${{ secrets.DEPENDABOT_LOCKFILE_TOKEN }}
+      - uses: actions/setup-java@v6.3.0
+        with:
+          distribution: 'zulu'
+          java-version: '25'
+      - name: Write lockfiles
+        uses: christopherfrieler/gradle-wrapper-action@v0.7.6
+        env:
+          ORG_GRADLE_PROJECT_github_packages_user: ${{ github.actor }}
+          ORG_GRADLE_PROJECT_github_packages_password: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          arguments: ':kraftsql-bigquery:dependencies --write-locks'
+      - name: Commit and push lockfiles
+        run: |
+          # The root gradle.lockfile is a fake one for sonar, so only commit the real lockfiles:
+          git add kraftsql-bigquery/gradle.lockfile settings-gradle.lockfile
+          if git diff --cached --quiet; then
+            echo "Lockfiles are up to date."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "Update Gradle lockfiles"
+          git push
