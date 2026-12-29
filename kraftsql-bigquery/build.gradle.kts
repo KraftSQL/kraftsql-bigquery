@@ -12,7 +12,11 @@ plugins {
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
+        languageVersion = JavaLanguageVersion.of(25).also { version ->
+            sourceSets
+                .flatMap { listOf(it.compileClasspathConfigurationName, it.runtimeClasspathConfigurationName) }
+                .forEach { configurations.named(it) { attributes.attribute(TargetJvmVersion.TARGET_JVM_VERSION_ATTRIBUTE, version.asInt()) } }
+        }
     }
     tasks.test {
         useJUnitPlatform()
