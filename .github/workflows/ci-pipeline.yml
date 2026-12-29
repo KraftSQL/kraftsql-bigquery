@@ -28,7 +28,7 @@ jobs:
           java-version: '25'
       # Only on pushes: PRs from forks can't authenticate, and PRs from this repository are covered by the push.
       - if: github.event_name == 'push'
-        uses: google-github-actions/auth@v3.0.0
+        uses: google-github-actions/auth@v3.1.0
         with:
           workload_identity_provider: ${{ env.WORKLOAD_IDENTITY_PROVIDER }}
           service_account: ${{ env.INTEGRATION_TEST_SERVICE_ACCOUNT }}
