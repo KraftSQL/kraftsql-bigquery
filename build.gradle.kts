@@ -10,9 +10,12 @@ allprojects {
     repositories {
         mavenCentral()
         maven("https://maven.pkg.github.com/KraftSQL/-") {
-            credentials { // Although the packages are public, GitHub's maven registry requires authentication:
-                username = findProperty("github_packages_user")?.toString()
-                password = findProperty("github_packages_password")?.toString()
+            // Although the packages are public, GitHub's maven registry requires authentication:
+            if (System.getenv("DEPENDABOT") != "true") { // In Dependabot jobs, Dependabot's proxy adds it to the requests.
+                credentials {
+                    username = findProperty("github_packages_user")?.toString()
+                    password = findProperty("github_packages_password")?.toString()
+                }
             }
             mavenContent {
                 snapshotsOnly()
